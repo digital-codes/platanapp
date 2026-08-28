@@ -15,12 +15,14 @@ function remoteQuery($key, $model, $url, $prompt, $context, $query): array
     // Add the current user query
     $messages[] = ["role" => "user", "content" => $query];
 
+    // mistral requires random_seed, not seed, so we will add a random seed for reproducibility if "mistral" somewhere in url
+    $seed_key = (strpos($url, "mistral") !== false) ? "random_seed" : "seed";
     // Prepare request payload
     $payload = json_encode([
         "model" => $model,
         "messages" => $messages,
         "temperature" => 0.5, // Example temperature setting
-        "seed" => 1234
+        $seed_key => 42
     ]);
 
     // Set up cURL
